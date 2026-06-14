@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>INDEX B1 Passive + Conditionals Pro</title>
+<style>
+:root {
+  --bg:#eaf4ff;
+  --blue:#1976d2;
+  --dark:#0d47a1;
+  --soft:#eef7ff;
+  --ok:#188038;
+  --bad:#c62828;
+}
+* { box-sizing:border-box; }
+body {
+  margin:20px;
+  font-family:Arial,sans-serif;
+  background:var(--bg);
+  color:#123;
+}
+h1,h2,h3 { color:var(--dark); }
+.top {
+  max-width:1500px;
+  margin:auto;
+}
+.container {
+  display:grid;
+  grid-template-columns:2fr 1fr;
+  gap:20px;
+  max-width:1500px;
+  margin:auto;
+}
+.card {
+  background:white;
+  padding:18px;
+  margin-bottom:18px;
+  border-radius:16px;
+  box-shadow:0 3px 12px rgba(0,60,120,.15);
+  border-left:7px solid var(--blue);
+}
+.block-title {
+  padding:18px;
+  color:white;
+  border-radius:18px;
+  margin:28px 0 16px;
+  box-shadow:0 3px 12px rgba(0,0,0,.15);
+}
+.theory-inline {
+  background:#f7fbff;
+  border-left:5px solid #64b5f6;
+  padding:12px;
+  border-radius:12px;
+  margin:10px 0;
+  line-height:1.55;
+}
+.exercise {
+  background:white;
+  border:1px solid #bbdefb;
+  border-left:6px solid #64b5f6;
+  border-radius:14px;
+  padding:15px;
+  margin:14px 0;
+}
+.english {
+  font-size:18px;
+  font-weight:bold;
+  line-height:1.4;
+}
+.translation {
+  background:#eef7ff;
+  padding:10px;
+  border-radius:10px;
+  margin-top:8px;
+  border-left:4px solid #64b5f6;
+}
+select {
+  padding:9px;
+  border-radius:9px;
+  border:2px solid #64b5f6;
+  background:#f7fbff;
+  margin-top:10px;
+  max-width:100%;
+}
+button {
+  background:var(--blue);
+  color:white;
+  border:none;
+  padding:9px 14px;
+  border-radius:9px;
+  cursor:pointer;
+  margin:10px 6px 0 0;
+  font-weight:bold;
+}
+button:hover { background:var(--dark); }
+.feedback {
+  margin-top:10px;
+  padding:10px;
+  border-radius:10px;
+  line-height:1.5;
+  font-weight:bold;
+}
+.feedback.ok { background:#e8f5e9;color:var(--ok);border-left:5px solid var(--ok); }
+.feedback.bad { background:#ffebee;color:var(--bad);border-left:5px solid var(--bad); }
+.progress {
+  background:#bbdefb;
+  height:26px;
+  border-radius:20px;
+  overflow:hidden;
+  margin:8px 0;
+}
+.bar {
+  height:100%;
+  width:0%;
+  background:var(--blue);
+  transition:width .3s;
+}
+.side {
+  position:sticky;
+  top:20px;
+}
+.error-item {
+  background:#eef7ff;
+  padding:10px;
+  border-radius:10px;
+  margin-bottom:10px;
+  border-left:5px solid #c62828;
+}
+.small { font-size:14px;color:#345; }
+.pill {
+  display:inline-block;
+  padding:5px 10px;
+  background:#dff0ff;
+  color:#0d47a1;
+  border-radius:999px;
+  font-size:13px;
+  font-weight:bold;
+}
+@media(max-width:950px) {
+  .container { grid-template-columns:1fr; }
+  .side { position:static; }
+}
+</style>
+</head>
+<body>
+<div class="top">
+<h1>🇬🇧 INDEX B1 PRO: PASSIVE VOICE + 4 CONDITIONALS + TIME CLAUSES</h1>
+<div class="card">
+<h2>🎮 Panel de progreso</h2>
+<div class="progress"><div class="bar" id="bar"></div></div>
+<p><b>⭐ XP:</b> <span id="score">0</span> |
+<b>✅ Aciertos:</b> <span id="corrects">0</span> |
+<b>❌ Errores:</b> <span id="mistakes">0</span> |
+<b>📌 Hechos:</b> <span id="done">0</span>/<span id="total">0</span></p>
+<button onclick="showAll()">👁 Mostrar respuestas</button>
+<button onclick="resetAll()">🔄 Reset</button>
+<p class="small">Los puntos solo se suman una vez por pregunta. Puedes cambiar la respuesta y volver a comprobar.</p>
+</div>
+</div>
+
+<div class="container">
+<main id="app"></main>
+
+<aside>
+<div class="side">
+<div class="card">
+<h2>📘 Guía rápida</h2>
+<p><b>Passive:</b> el sujeto recibe la acción.</p>
+<p><b>Zero:</b> verdad general.</p>
+<p><b>First:</b> futuro posible.</p>
+<p><b>Second:</b> situación imaginaria.</p>
+<p><b>Third:</b> pasado imaginario / arrepentimiento.</p>
+<p><b>Time clauses:</b> after/when/as soon as + presente.</p>
+</div>
+
+<div class="card">
+<h2>🚨 Error Bank</h2>
+<div id="errorBank"></div>
+</div>
+</div>
+</aside>
+</div>
+
+<script>
+const BLOCKS = [{"id": "passive_present", "title": "PASSIVE VOICE 1: Present Passive", "color": "#1976d2", "theory": {"formula": "am / is / are + past participle", "use": "Usamos pasiva cuando importa más la acción que la persona que la hace.", "clue": "Si la frase en español puede traducirse como 'es lavado', 'son enviados', 'se habla', suele ser pasiva.", "example": "English is spoken in many countries. = El inglés se habla en muchos países."}, "questions": [["English ____ in many countries.", "El inglés se habla en muchos países.", ["is spoken", "speaks", "was spoken"], "is spoken", "Usamos Present Passive porque hablamos de una realidad general: English recibe la acción. No decimos quién lo habla."], ["The car ____ every week.", "El coche es lavado cada semana.", ["is washed", "washes", "was washed"], "is washed", "Every week indica rutina. El coche recibe la acción, por eso usamos is + washed."], ["The emails ____ every morning.", "Los correos son enviados cada mañana.", ["are sent", "send", "were sent"], "are sent", "Emails está en plural, por eso usamos are + sent."], ["The museum ____ by many tourists.", "El museo es visitado por muchos turistas.", ["is visited", "visits", "was visited"], "is visited", "El museo recibe la acción. Present Passive: is visited."], ["The food ____ by my mother.", "La comida es preparada por mi madre.", ["is prepared", "prepares", "prepared"], "is prepared", "Food es singular. Present Passive: is + prepared."]]}, {"id": "passive_past_future", "title": "PASSIVE VOICE 2: Past, Future and Continuous Passive", "color": "#1565c0", "theory": {"formula": "was / were + participle · will be + participle · is being + participle", "use": "La pasiva cambia el auxiliar según el tiempo verbal.", "clue": "yesterday/in 2020 = past passive. tomorrow/next week = future passive. now = continuous passive.", "example": "The book was written in 1990. / The exam will be corrected tomorrow."}, "questions": [["The book ____ by Shakespeare.", "El libro fue escrito por Shakespeare.", ["was written", "wrote", "is writing"], "was written", "By Shakespeare indica el agente, pero el libro recibe la acción. Pasiva en pasado: was written."], ["The window ____ yesterday.", "La ventana fue rota ayer.", ["was broken", "broke", "is broken"], "was broken", "Yesterday indica pasado. The window recibe la acción: was broken."], ["The homework ____ tomorrow.", "Los deberes serán corregidos mañana.", ["will be corrected", "will correct", "corrects"], "will be corrected", "Tomorrow indica futuro. Pasiva futura: will be + participio."], ["The room ____ now.", "La habitación está siendo limpiada ahora.", ["is being cleaned", "cleans", "was cleaned"], "is being cleaned", "Now indica acción en progreso. Pasiva continua: is being cleaned."], ["The house ____ in 1990.", "La casa fue construida en 1990.", ["was built", "built", "is built"], "was built", "In 1990 indica pasado. House recibe la acción: was built."]]}, {"id": "zero", "title": "ZERO CONDITIONAL", "color": "#00897b", "theory": {"formula": "If + Present Simple, Present Simple", "use": "Se usa para verdades generales, hechos científicos o cosas que siempre ocurren.", "clue": "No habla de un futuro posible, sino de algo que pasa siempre.", "example": "If you heat water, it boils. = Si calientas agua, hierve."}, "questions": [["If you heat water, it ____.", "Si calientas agua, hierve.", ["boils", "will boil", "would boil"], "boils", "Es una verdad general. Zero Conditional: present + present."], ["If plants don't get water, they ____.", "Si las plantas no reciben agua, mueren.", ["die", "will die", "would die"], "die", "Es una consecuencia general. No usamos will ni would."], ["If people don't sleep enough, they ____ tired.", "Si la gente no duerme lo suficiente, se siente cansada.", ["feel", "will feel", "would feel"], "feel", "Hablamos de algo general que ocurre siempre."], ["If you mix blue and yellow, you ____ green.", "Si mezclas azul y amarillo, obtienes verde.", ["get", "will get", "would get"], "get", "Es un hecho general. Zero Conditional."], ["If you don't charge your phone, it ____ working.", "Si no cargas tu móvil, deja de funcionar.", ["stops", "will stop", "would stop"], "stops", "Es una consecuencia habitual. Present Simple en las dos partes."]]}, {"id": "first", "title": "FIRST CONDITIONAL", "color": "#43a047", "theory": {"formula": "If + Present Simple, will + base verb", "use": "Se usa para posibilidades reales de futuro.", "clue": "Hay una condición real y una consecuencia futura probable.", "example": "If I study, I will pass. = Si estudio, aprobaré."}, "questions": [["If I study tonight, I ____ the exam.", "Si estudio esta noche, aprobaré el examen.", ["will pass", "would pass", "pass"], "will pass", "Es una posibilidad real futura. First Conditional: if + present, will + verbo."], ["If it rains tomorrow, we ____ at home.", "Si llueve mañana, nos quedaremos en casa.", ["will stay", "would stay", "stay"], "will stay", "Tomorrow indica futuro real posible. Usamos will stay."], ["If Ana practises English, she ____ quickly.", "Si Ana practica inglés, mejorará rápido.", ["will improve", "would improve", "improves"], "will improve", "Es una consecuencia futura probable."], ["If we leave now, we ____ on time.", "Si salimos ahora, llegaremos a tiempo.", ["will arrive", "would arrive", "arrive"], "will arrive", "Condición real: leave now. Resultado futuro: will arrive."], ["If he saves money, he ____ a laptop.", "Si ahorra dinero, comprará un portátil.", ["will buy", "would buy", "buys"], "will buy", "First Conditional para un resultado futuro posible."]]}, {"id": "second", "title": "SECOND CONDITIONAL", "color": "#fb8c00", "theory": {"formula": "If + Past Simple, would + base verb", "use": "Se usa para situaciones imaginarias, hipotéticas o poco reales en el presente/futuro.", "clue": "If I were..., If I had more money..., If I lived...", "example": "If I had more money, I would travel. = Si tuviera más dinero, viajaría."}, "questions": [["If I had more money, I ____ a sports car.", "Si tuviera más dinero, compraría un coche deportivo.", ["would buy", "will buy", "buy"], "would buy", "Situación imaginaria. Second Conditional: past simple + would + verbo."], ["If I were taller, I ____ basketball.", "Si fuera más alto, jugaría al baloncesto.", ["would play", "will play", "play"], "would play", "If I were indica hipótesis. Usamos would play."], ["If she studied more, she ____ better marks.", "Si estudiara más, sacaría mejores notas.", ["would get", "will get", "gets"], "would get", "Studied está en pasado con valor hipotético. Resultado: would get."], ["If I knew the answer, I ____ you.", "Si supiera la respuesta, te la diría.", ["would tell", "will tell", "tell"], "would tell", "Knew indica situación imaginaria. Usamos would tell."], ["If we lived in London, we ____ English every day.", "Si viviéramos en Londres, hablaríamos inglés cada día.", ["would speak", "will speak", "speak"], "would speak", "No es una realidad actual, es hipótesis. Second Conditional."]]}, {"id": "third", "title": "THIRD CONDITIONAL", "color": "#c62828", "theory": {"formula": "If + Past Perfect, would have + past participle", "use": "Se usa para imaginar un pasado diferente. Suele expresar arrepentimiento.", "clue": "If I had studied..., If she had left..., If they had trained...", "example": "If I had studied, I would have passed. = Si hubiera estudiado, habría aprobado."}, "questions": [["If I had studied more, I ____ the exam.", "Si hubiera estudiado más, habría aprobado el examen.", ["would have passed", "would pass", "will pass"], "would have passed", "Had studied indica Past Perfect. Necesitamos would have + participio."], ["If she had left earlier, she ____ the bus.", "Si hubiera salido antes, habría cogido el autobús.", ["would have caught", "would catch", "will catch"], "would have caught", "Es una situación pasada que ya no puede cambiar. Third Conditional."], ["If they had trained harder, they ____ the match.", "Si hubieran entrenado más duro, habrían ganado el partido.", ["would have won", "would win", "will win"], "would have won", "Had trained + would have won. Pasado hipotético."], ["If I had saved money, I ____ that computer.", "Si hubiera ahorrado dinero, habría comprado ese ordenador.", ["would have bought", "would buy", "will buy"], "would have bought", "Third Conditional: would have + bought."], ["If Adrian had gone to bed earlier, he ____ tired.", "Si Adrián se hubiera acostado antes, no habría estado cansado.", ["wouldn't have been", "wouldn't be", "won't be"], "wouldn't have been", "Had gone marca pasado hipotético. Resultado: wouldn't have been."]]}, {"id": "time", "title": "TIME CLAUSES", "color": "#5e35b1", "theory": {"formula": "when / as soon as / before / after + Present Simple", "use": "Después de expresiones de tiempo no usamos will aunque hablemos del futuro.", "clue": "when, as soon as, the moment, before, after", "example": "I'll call you when I arrive. = Te llamaré cuando llegue."}, "questions": [["I'll call you when I ____ home.", "Te llamaré cuando llegue a casa.", ["get", "will get", "would get"], "get", "Después de when usamos Present Simple, no will."], ["As soon as she ____, we'll start.", "Tan pronto como llegue, empezaremos.", ["arrives", "will arrive", "would arrive"], "arrives", "As soon as + Present Simple."], ["Before I ____ to bed, I'll study.", "Antes de acostarme, estudiaré.", ["go", "will go", "went"], "go", "Before + Present Simple para hablar de futuro."], ["After he ____ dinner, he'll do his homework.", "Después de cenar, hará los deberes.", ["has", "will have", "would have"], "has", "After + Present Simple."], ["We'll leave when the rain ____.", "Nos iremos cuando pare la lluvia.", ["stops", "will stop", "would stop"], "stops", "When + Present Simple, aunque la idea sea futura."]]}];
+let score = 0;
+let corrects = 0;
+let mistakes = 0;
+let status = {};
+let total = 0;
+
+function esc(s) {
+ return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+}
+
+function clapSound() {
+ try {
+  const ctx = new (window.AudioContext || window.webkitAudioContext)();
+  for(let i=0;i<5;i++) {
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = "square";
+    osc.frequency.value = 650 + i*110;
+    gain.gain.setValueAtTime(0.11, ctx.currentTime + i*0.09);
+    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + i*0.09 + 0.07);
+    osc.connect(gain); gain.connect(ctx.destination);
+    osc.start(ctx.currentTime + i*0.09);
+    osc.stop(ctx.currentTime + i*0.09 + 0.08);
+  }
+ } catch(e) {}
+}
+
+function encourageSound() {
+ try {
+  const ctx = new (window.AudioContext || window.webkitAudioContext)();
+  const notes = [392, 440, 523, 659, 523];
+  notes.forEach((n,i)=>{
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = "sine";
+    osc.frequency.value = n;
+    gain.gain.setValueAtTime(0.10, ctx.currentTime + i*0.15);
+    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + i*0.15 + 0.13);
+    osc.connect(gain); gain.connect(ctx.destination);
+    osc.start(ctx.currentTime + i*0.15);
+    osc.stop(ctx.currentTime + i*0.15 + 0.14);
+  });
+ } catch(e) {}
+}
+
+function render() {
+ let html = "";
+ let idx = 0;
+ BLOCKS.forEach((b, bi) => {
+   html += `
+   <section>
+    <div class="block-title" style="background:${b.color}">
+      <h2 style="color:white;margin:0">${b.title}</h2>
+    </div>
+
+    <div class="card" style="border-left-color:${b.color}">
+      <span class="pill">TEORÍA DE ESTE BLOQUE</span>
+      <div class="theory-inline">
+        <b>Fórmula:</b> ${esc(b.theory.formula)}<br>
+        <b>Uso:</b> ${esc(b.theory.use)}<br>
+        <b>Pista para reconocerlo:</b> ${esc(b.theory.clue)}<br>
+        <b>Ejemplo:</b> ${esc(b.theory.example)}
+      </div>
+    </div>
+   `;
+   b.questions.forEach((q, qi) => {
+    html += `
+    <div class="exercise" style="border-left-color:${b.color}">
+      <span class="pill">${b.title} · ejercicio ${qi+1}</span>
+      <div class="theory-inline">
+        <b>Mini teoría pegada al ejercicio:</b><br>
+        ${esc(b.theory.formula)}<br>
+        ${esc(b.theory.clue)}
+      </div>
+      <div class="english">🇬🇧 ${esc(q[0])}</div>
+      <div class="translation">🇪🇸 ${esc(q[1])}</div>
+
+      <select id="q${idx}">
+        <option value="">Choose</option>
+        ${q[2].map(o=>`<option value="${esc(o)}">${esc(o)}</option>`).join("")}
+      </select>
+      <button onclick="check(${idx})">✅ Check</button>
+      <button onclick="showAnswer(${idx})">👁 Ver respuesta</button>
+
+      <div id="f${idx}" class="feedback" style="display:none"></div>
+    </div>`;
+    idx++;
+   });
+   html += `</section>`;
+ });
+ total = idx;
+ document.getElementById("total").innerText = total;
+ document.getElementById("app").innerHTML = html;
+}
+
+function flatQuestions() {
+ let arr = [];
+ BLOCKS.forEach((b, bi) => b.questions.forEach((q, qi) => arr.push({block:b, q:q, bi:bi, qi:qi})));
+ return arr;
+}
+
+function check(i) {
+ const item = flatQuestions()[i];
+ const q = item.q;
+ const selected = document.getElementById("q"+i).value;
+ const f = document.getElementById("f"+i);
+ if(!selected) {
+   f.style.display = "block";
+   f.className = "feedback bad";
+   f.innerHTML = "Elige una opción primero.";
+   return;
+ }
+
+ const prev = status[i];
+
+ if(selected === q[3]) {
+   if(prev !== "correct") {
+    if(prev === "wrong") mistakes--;
+    corrects++;
+    score += 10;
+    status[i] = "correct";
+   }
+   clapSound();
+   f.style.display = "block";
+   f.className = "feedback ok";
+   f.innerHTML = `👏 ¡CORRECTO!<br><br><b>Respuesta:</b> ${esc(q[3])}<br><b>¿Por qué sí?</b> ${esc(q[4])}`;
+ } else {
+   if(prev !== "wrong") {
+    if(prev === "correct") {
+      corrects--;
+      score = Math.max(0, score - 10);
+    }
+    mistakes++;
+    status[i] = "wrong";
+    addError(i, selected);
+   }
+   encourageSound();
+   f.style.display = "block";
+   f.className = "feedback bad";
+   f.innerHTML = `🎵 No pasa nada: esto se aprende por repetición.<br><br><b>Tu respuesta:</b> ${esc(selected)}<br><b>Respuesta correcta:</b> ${esc(q[3])}<br><b>¿Por qué no?</b> Esa opción no encaja con la estructura de <u>${esc(item.block.title)}</u>.<br><b>¿Por qué sí?</b> ${esc(q[4])}`;
+ }
+ updateStats();
+}
+
+function showAnswer(i) {
+ const item = flatQuestions()[i];
+ const q = item.q;
+ const f = document.getElementById("f"+i);
+ f.style.display = "block";
+ f.className = "feedback ok";
+ f.innerHTML = `✅ <b>Respuesta:</b> ${esc(q[3])}<br><b>Explicación:</b> ${esc(q[4])}`;
+}
+
+function showAll() {
+ for(let i=0;i<total;i++) showAnswer(i);
+}
+
+function addError(i, selected) {
+ const item = flatQuestions()[i];
+ const q = item.q;
+ const div = document.createElement("div");
+ div.className = "error-item";
+ div.innerHTML = `
+ <b>${esc(item.block.title)} · ejercicio ${item.qi+1}</b><br>
+ 🇬🇧 ${esc(q[0])}<br>
+ 🇪🇸 ${esc(q[1])}<br>
+ ❌ Tu respuesta: ${esc(selected)}<br>
+ ✅ Correcta: ${esc(q[3])}<br>
+ 💡 ${esc(q[4])}
+ `;
+ document.getElementById("errorBank").prepend(div);
+}
+
+function updateStats() {
+ const done = Object.keys(status).length;
+ document.getElementById("score").innerText = score;
+ document.getElementById("corrects").innerText = corrects;
+ document.getElementById("mistakes").innerText = mistakes;
+ document.getElementById("done").innerText = done;
+ document.getElementById("bar").style.width = ((done/total)*100) + "%";
+}
+
+function resetAll() {
+ score = 0;
+ corrects = 0;
+ mistakes = 0;
+ status = {};
+ document.getElementById("errorBank").innerHTML = "";
+ render();
+ updateStats();
+}
+
+render();
+updateStats();
+</script>
+</body>
+</html>
